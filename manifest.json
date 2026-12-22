@@ -10,4 +10,10 @@
   "lang": "tr",
   "icons": [
     {
-      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'><rect width='512' height='512' rx='120' fill='%230f172a'/><circle cx='256' cy='256' r='210' fill='none' stroke='%23334155' stroke-width='4'/><path d='M256 120c-15 0-26 12-26 26v12c-48 10-84 52-84 104v90l-26 26v14h272v-14l-26-26v-90c0-52-36-94-84-104v-12c0-14-11-26-26-26zm0 324c18 0 33-15 33-33h-66c0 18 15 33 33 33z' fill='%23f59e0b'/><path d='M220 220h25c15 0 25 10 25 22s-10 22-25 22h-13v20h-12v-20h-15v-10h15v-14h-15v-10h15v-10zm25 34c8 0 13-5 13-12s-5-12-13-12h-13v24h13z' fill='%231e293b'/><circle cx='1
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'><rect width='512' height='512' rx='120' fill='%230f172a'/><path d='M256 120c-15 0-26 12-26 26v12c-48 10-84 52-84 104v90l-26 26v14h272v-14l-26-26v-90c0-52-36-94-84-104v-12c0-14-11-26-26-26zm0 324c18 0 33-15 33-33h-66c0 18 15 33 33 33z' fill='%23f59e0b'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
