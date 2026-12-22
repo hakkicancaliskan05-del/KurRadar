@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KurZil - Türkiye Döviz & Altın Takip</title>
     <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='%230f172a'/><path d='M256 120c-15 0-26 12-26 26v12c-48 10-84 52-84 104v90l-26 26v14h272v-14l-26-26v-90c0-52-36-94-84-104v-12c0-14-11-26-26-26zm0 324c18 0 33-15 33-33h-66c0 18 15 33 33 33z' fill='%23f59e0b'/></svg>">
-    <title>Türkiye Kur Takip & Alarm Sistemi</title>
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='%230f172a'/><path d='M256 120c-15 0-26 12-26 26v12c-48 10-84 52-84 104v90l-26 26v14h272v-14l-26-26v-90c0-52-36-94-84-104v-12c0-14-11-26-26-26zm0 324c18 0 33-15 33-33h-66c0 18 15 33 33 33z' fill='%23f59e0b'/></svg>">
     <style>
         :root {
             --bg-dark: #0f172a;
@@ -49,7 +49,7 @@
         }
         .source-bar .inputs { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
         .grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 18px; margin-bottom: 30px;
         }
         .card {
@@ -84,6 +84,7 @@
         .toast {
             background: var(--card-bg); border-left: 5px solid var(--accent);
             color: white; padding: 14px 18px; border-radius: 8px; min-width: 270px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
         }
     </style>
 </head>
@@ -91,9 +92,9 @@
 <div class="container">
     <header>
         <div>
-            <h1>Türkiye Kur Takip & Alarm</h1>
+            <h1>KurZil - Türkiye Kur Takip</h1>
             <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">
-                Açık kur API + Gram Altın hesabı + Kapalıçarşı/makas farkı ayarı
+                Canlı döviz + Gram Altın hesabı + sesli & masaüstü alarm
             </p>
         </div>
         <div class="controls">
@@ -104,11 +105,9 @@
     </header>
 
     <div class="source-bar">
-        <div>
-            <strong>Kaynak:</strong> <span id="sourceLabel">Bekleniyor</span>
-        </div>
+        <div><strong>Kaynak:</strong> <span id="sourceLabel">Bekleniyor</span></div>
         <div class="inputs">
-            <label for="spreadInput">TR Piyasa / Makas Farkı (%):</label>
+            <label for="spreadInput">TR Makas/Fark (%):</label>
             <input type="number" step="0.1" id="spreadInput" value="0" style="width: 90px;" onchange="saveSettings(); renderCards();">
             <button class="btn-warn" onclick="openManualModal()">Manuel Kur Gir</button>
         </div>
@@ -152,7 +151,7 @@
         { code: 'XAU', name: 'Gram Altın (Hesaplanan)', price: null, prev: null }
     ];
 
-    let alarms = JSON.parse(localStorage.getItem('trDovizAlarmlari')) || [];
+    let alarms = JSON.parse(localStorage.getItem('trDovizAlarmlari') || '[]');
     let spreadPercent = parseFloat(localStorage.getItem('trSpreadPercent') || '0');
     document.getElementById('spreadInput').value = spreadPercent;
 
@@ -178,15 +177,12 @@
         const statusEl = document.getElementById('statusText');
         const sourceEl = document.getElementById('sourceLabel');
         try {
-            // 1) Döviz kurları (TRY bazlı)
             const fxRes = await fetch('https://open.er-api.com/v6/latest/TRY');
             if (!fxRes.ok) throw new Error('FX API hatası');
             const fxData = await fxRes.json();
             const rates = fxData.rates;
-
             const toTry = (code) => rates[code] ? (1 / rates[code]) : null;
 
-            // 2) Ons altın (USD) için ücretsiz alternatif deneme
             let goldGramTry = null;
             try {
                 const goldRes = await fetch('https://api.gold-api.com/price/XAU');
@@ -197,9 +193,7 @@
                         goldGramTry = (goldData.price / OUNCE_TO_GRAM) * usdTry;
                     }
                 }
-            } catch (_) {
-                // Altın endpointi erişilemezse boş bırakılır; manuel kur ile girilebilir
-            }
+            } catch (_) {}
 
             const mapValues = {
                 USD: toTry('USD'),
@@ -225,7 +219,7 @@
         } catch (err) {
             const cached = JSON.parse(localStorage.getItem('trCachedAssets') || 'null');
             if (cached) assets = cached;
-            sourceEl.textContent = 'Önbellek / Çevrimdışı (CORS veya ağ hatası)';
+            sourceEl.textContent = 'Önbellek / Çevrimdışı';
             statusEl.textContent = 'API erişilemedi';
         }
 
@@ -322,6 +316,7 @@
         localStorage.setItem('trDovizAlarmlari', JSON.stringify(alarms));
         renderAlarms();
         document.getElementById('targetPrice').value = '';
+        showToast(`${code} için ${target.toFixed(2)} ₺ alarmı kuruldu.`);
     }
 
     function deleteAlarm(id) {
@@ -344,7 +339,7 @@
                 const msg = `${alarm.code} ${alarm.target.toFixed(2)} ₺ hedefine ulaştı (Güncel: ${cur.toFixed(2)} ₺)`;
                 playBeep(); showToast(msg);
                 if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification('🚨 Kur Alarmı', { body: msg });
+                    new Notification('🚨 KurZil Alarmı', { body: msg });
                 }
             }
         });
@@ -368,39 +363,22 @@
         `).join('');
     }
 
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('SW Kayıt:', reg.scope))
+                .catch(err => console.log('SW Hata:', err));
+        });
+    }
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+        document.getElementById('notifBtn').textContent = 'Bildirimler Açık ✅';
+    }
+
     renderCards();
     renderAlarms();
     fetchRates();
     setInterval(fetchRates, 60000);
-
-    const CACHE_NAME = 'KurRadar';
-const ASSETS = [
-  './anasayfa.html',
-  './manifest.json'
-];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-});
-
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((cachedResponse) => {
-      return cachedResponse || fetch(e.request);
-    })
-  );
-});
-
-    // Service Worker Kaydı (PWA Kurulumu için)
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-            .then(reg => console.log('Service Worker Kayıt Başarılı:', reg.scope))
-            .catch(err => console.log('Service Worker Hatası:', err));
-    });
-}
 </script>
 </body>
 </html>
